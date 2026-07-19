@@ -8,12 +8,30 @@ built on the authors' [`ace-framework`](https://github.com/ace-agent/ace) packag
 **no weight updates at all** — because it wrote down what it learned, in English, into a
 JSON file that gets fed back as context next time.
 
+## Setup
+
+Requires [uv](https://docs.astral.sh/uv/) and an Anthropic API key
+([console.anthropic.com](https://console.anthropic.com/settings/keys)).
+
 ```bash
-uv run python demo.py          # pauses between acts; press enter to advance
-ACE_DEMO_NOPAUSE=1 uv run python demo.py   # straight through
+git clone https://github.com/AtishaRajpurohit/agentic_context_learning
+cd agentic_context_learning
+
+echo "ANTHROPIC_API_KEY=sk-ant-your-key-here" > .env   # your own key
 ```
 
-~2 minutes, ~12 API calls, needs `ANTHROPIC_API_KEY` in `.env`.
+`.env` is gitignored — no key is bundled with this repo, and you will need your own.
+There is no separate install step: `uv run` creates the virtualenv and installs
+dependencies from `uv.lock` on first use. Do **not** `activate` anything.
+
+```bash
+uv run python demo.py                       # pauses between acts; press enter to advance
+ACE_DEMO_NOPAUSE=1 uv run python demo.py    # straight through
+```
+
+~2 minutes and ~12 API calls per run, a few cents at current Sonnet pricing. Defaults to
+`anthropic/claude-sonnet-5`; override with
+`ACE_DEMO_MODEL=anthropic/claude-haiku-4-5-20251001` for a faster, cheaper run.
 
 ---
 
@@ -220,7 +238,7 @@ text file you can diff, review in a PR, and hand-edit if you disagree with a lin
 | **`house_rules.py`** | The answer key and the referee. `RULES` (four `Rule` objects, each with a regex `check`), `SCHEMA` (the deliberately stale data dictionary), `grade()` / `score()` / `applicable()`. | **No** — pure Python |
 | **`ACE_EXPLAINED.md`** | The paper distilled: the two failure modes, the three roles, verified benchmark numbers, a table mapping package class names → paper terminology, and honest limits. **Read this before presenting.** | No |
 | **`ace_playbook.json`** | Generated output — the learned context. The punchline. | No |
-| `.env` | `ANTHROPIC_API_KEY` | — |
+| `.env` | Your `ANTHROPIC_API_KEY`. Gitignored — you create this yourself, see Setup. | — |
 
 **Why the grader is a separate file:** so you can point at it and say *"here is the answer
 key and here is the automated referee — I am not eyeballing whether the output got better."*
